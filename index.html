@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bullpen Tracker</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --dark: #0f172a;
+      --light: #f1f5f9;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .content {
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 14px;
+      padding: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .hidden { display: none; }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 16px;
+      background: white;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 12px;
+    }
+
+    .buttons-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .buttons-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--dark);
+      color: white;
+    }
+
+    .secondary {
+      background: var(--light);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: white;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .zone-wrap {
+      display: grid;
+      gap: 8px;
+    }
+
+    .zone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zone-name {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 250px;
+      margin: 0 auto;
+    }
+
+    .zone-cell {
+      aspect-ratio: 1;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 14px;
+      padding: 6px;
+      font-size: 11px;
+      line-height: 1.1;
+    }
+
+    .zone-cell.active {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .pitch-log-item, .pitcher-item, .session-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: white;
+    }
+
+    .pitcher-item.active {
+      border-color: var(--dark);
+      box-shadow: var(--shadow);
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .small {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--light);
+    }
+
+    .badge.dark {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    canvas {
+      width: 100%;
+      height: 220px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Bullpen Tracker</h1>
+      <p>Simple iPhone bullpen app</p>
+    </div>
+
+    <div class="content">
+      <div class="tabs">
+        <button class="tab active" data-tab="log">Log</button>
+        <button class="tab" data-tab="pitchers">Pitchers</button>
+        <button class="tab" data-tab="progress">Progress</button>
+      </div>
+
+      <section id="tab-log">
+        <div class="card">
+          <h2 class="section-title">New Bullpen Session</h2>
+          <div class="field-group">
+            <div>
+              <label for="pitcherSelect">Pitcher</label>
+              <select id="pitcherSelect"></select>
+            </div>
+
+            <div>
+              <label for="sessionDate">Date</label>
+              <input id="sessionDate" type="date" />
+            </div>
+
+            <div>
+              <label for="pitchType">Pitch Type</label>
+              <select id="pitchType">
+                <option>Fastball</option>
+                <option>Changeup</option>
+                <option>Curveball</option>
+                <option>Slider</option>
+                <option>Cutter</option>
+                <option>Splitter</option>
+              </select>
+            </div>
+
+            <div class="zone-wrap">
+              <div class="zone-head">
+                <label>Intended Location</label>
+                <span class="zone-name" id="intendedLabel">Middle</span>
+              </div>
+              <div class="zone-grid" id="intendedGrid"></div>
+            </div>
+
+            <div class="zone-wrap">
+              <div class="zone-head">
+                <label>Actual Location</label>
+                <span class="zone-name" id="actualLabel">Middle</span>
+              </div>
+              <div class="zone-grid" id="actualGrid"></div>
+            </div>
+
+            <div class="buttons-2">
+              <button class="primary" id="strikeBtn">Strike</button>
+              <button class="secondary" id="ballBtn">Ball</button>
+            </div>
+
+            <div class="buttons-3">
+              <div class="stat">
+                <div class="stat-label">Pitches</div>
+                <div class="stat-value" id="pitchesCount">0</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Strikes</div>
+                <div class="stat-value" id="strikesCount">0</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Strike %</div>
+                <div class="stat-value" id="strikePct">0%</div>
+              </div>
+            </div>
+
+            <div>
+              <label for="notes">Notes</label>
+              <textarea id="notes" placeholder="Mechanical notes, focus, command thoughts..."></textarea>
+            </div>
+
+            <div class="buttons-2">
+              <button class="secondary" id="undoBtn">Undo Last</button>
+              <button class="primary" id="saveSessionBtn">Save Session</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Pitch Log</h2>
+          <div id="pitchLog" class="list"></div>
+        </div>
+      </section>
+
+      <section id="tab-pitchers" class="hidden">
+        <div class="card">
+          <h2 class="section-title">Add Pitcher</h2>
+          <div class="field-group">
+            <div>
+              <label for="newPitcherName">Pitcher Name</label>
+              <input id="newPitcherName" type="text" placeholder="Enter pitcher name" />
+            </div>
+            <div>
+              <label for="newPitcherHand">Throwing Hand</label>
+              <select id="newPitcherHand">
+                <option>RHP</option>
+                <option>LHP</option>
+              </select>
+            </div>
+            <button class="primary" id="addPitcherBtn">Add Pitcher</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Pitchers</h2>
+          <div id="pitchersList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="tab-progress" class="hidden">
+        <div class="card">
+          <h2 class="section-title" id="progressTitle">Pitcher Progress</h2>
+          <div class="buttons-2">
+            <div class="stat">
+              <div class="stat-label">Total Pitches</div>
+              <div class="stat-value" id="totalPitches">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Strike %</div>
+              <div class="stat-value" id="totalStrikePct">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Strike Rate Trend</h2>
+          <canvas id="trendChart" width="400" height="220"></canvas>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Recent Sessions</h2>
+          <div id="sessionsList" class="list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bullpen-tracker-simple-v1';
+
+    const zoneOrder = [
+      'high-glove', 'high-middle', 'high-arm',
+      'mid-glove', 'middle', 'mid-arm',
+      'low-glove', 'low-middle', 'low-arm'
+    ];
+
+    const zoneLabels = {
+      'high-glove': 'High Glove',
+      'high-middle': 'High Middle',
+      'high-arm': 'High Arm',
+      'mid-glove': 'Mid Glove',
+      'middle': 'Middle',
+      'mid-arm': 'Mid Arm',
+      'low-glove': 'Low Glove',
+      'low-middle': 'Low Middle',
+      'low-arm': 'Low Arm'
+    };
+
+    const pitchTypes = ['Fastball', 'Changeup', 'Curveball', 'Slider', 'Cutter', 'Splitter'];
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 10);
+    }
+
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function pct(numerator, denominator) {
+      if (!denominator) return 0;
+      return Math.round((numerator / denominator) * 100);
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Could not load data', e);
+      }
+      return {
+        pitchers: [
+          { id: uid(), name: 'Jake', hand: 'RHP' },
+          { id: uid(), name: 'Mason', hand: 'LHP' }
+        ],
+        sessions: []
+      };
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+    }
+
+    const state = {
+      data: loadData(),
+      activeTab: 'log',
+      activePitcherId: '',
+      currentSession: {
+        date: today(),
+        pitchType: 'Fastball',
+        intendedLocation: 'middle',
+        actualLocation: 'middle',
+        notes: '',
+        events: []
+      }
+    };
+
+    if (!state.activePitcherId) {
+      state.activePitcherId = state.data.pitchers[0] ? state.data.pitchers[0].id : '';
+    }
+
+    const el = {
+      tabs: document.querySelectorAll('.tab'),
+      tabLog: document.getElementById('tab-log'),
+      tabPitchers: document.getElementById('tab-pitchers'),
+      tabProgress: document.getElementById('tab-progress'),
+      pitcherSelect: document.getElementById('pitcherSelect'),
+      sessionDate: document.getElementById('sessionDate'),
+      pitchType: document.getElementById('pitchType'),
+      intendedGrid: document.getElementById('intendedGrid'),
+      actualGrid: document.getElementById('actualGrid'),
+      intendedLabel: document.getElementById('intendedLabel'),
+      actualLabel: document.getElementById('actualLabel'),
+      strikeBtn: document.getElementById('strikeBtn'),
+      ballBtn: document.getElementById('ballBtn'),
+      pitchesCount: document.getElementById('pitchesCount'),
+      strikesCount: document.getElementById('strikesCount'),
+      strikePct: document.getElementById('strikePct'),
+      notes: document.getElementById('notes'),
+      undoBtn: document.getElementById('undoBtn'),
+      saveSessionBtn: document.getElementById('saveSessionBtn'),
+      pitchLog: document.getElementById('pitchLog'),
+      newPitcherName: document.getElementById('newPitcherName'),
+      newPitcherHand: document.getElementById('newPitcherHand'),
+      addPitcherBtn: document.getElementById('addPitcherBtn'),
+      pitchersList: document.getElementById('pitchersList'),
+      progressTitle: document.getElementById('progressTitle'),
+      totalPitches: document.getElementById('totalPitches'),
+      totalStrikePct: document.getElementById('totalStrikePct'),
+      sessionsList: document.getElementById('sessionsList'),
+      trendChart: document.getElementById('trendChart')
+    };
+
+    function setTab(tabName) {
+      state.activeTab = tabName;
+      el.tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabName));
+      el.tabLog.classList.toggle('hidden', tabName !== 'log');
+      el.tabPitchers.classList.toggle('hidden', tabName !== 'pitchers');
+      el.tabProgress.classList.toggle('hidden', tabName !== 'progress');
+      render();
+    }
+
+    function createZoneGrid(container, selectedZone, onPick) {
+      container.innerHTML = '';
+      zoneOrder.forEach(zone => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'zone-cell' + (selectedZone === zone ? ' active' : '');
+        button.textContent = zoneLabels[zone];
+        button.addEventListener('click', () => onPick(zone));
+        container.appendChild(button);
+      });
+    }
+
+    function renderPitcherSelect() {
+      el.pitcherSelect.innerHTML = '';
+      state.data.pitchers.forEach(pitcher => {
+        const option = document.createElement('option');
+        option.value = pitcher.id;
+        option.textContent = pitcher.name + ' (' + pitcher.hand + ')';
+        if (pitcher.id === state.activePitcherId) option.selected = true;
+        el.pitcherSelect.appendChild(option);
+      });
+    }
+
+    function renderPitchLog() {
+      const events = state.currentSession.events;
+      if (events.length === 0) {
+        el.pitchLog.innerHTML = '<p class="empty">No pitches logged yet. Tap Strike or Ball to begin.</p>';
+        return;
+      }
+
+      el.pitchLog.innerHTML = '';
+      events.forEach((event, index) => {
+        const item = document.createElement('div');
+        item.className = 'pitch-log-item';
+        item.innerHTML = `
+          <div class="row-between">
+            <span class="badge ${event.result === 'Strike' ? 'dark' : ''}">#${index + 1} ${event.result}</span>
+            <strong>${event.pitchType}</strong>
+          </div>
+          <div class="small" style="margin-top:8px;">Intent: ${zoneLabels[event.intendedLocation]}</div>
+          <div class="small">Actual: ${zoneLabels[event.actualLocation]}</div>
+        `;
+        el.pitchLog.appendChild(item);
+      });
+    }
+
+    function renderPitchersList() {
+      if (state.data.pitchers.length === 0) {
+        el.pitchersList.innerHTML = '<p class="empty">No pitchers yet.</p>';
+        return;
+      }
+
+      el.pitchersList.innerHTML = '';
+      state.data.pitchers.forEach(pitcher => {
+        const pitcherSessions = state.data.sessions.filter(session => session.pitcherId === pitcher.id);
+        const totalPitches = pitcherSessions.reduce((sum, s) => sum + s.totalPitches, 0);
+        const totalStrikes = pitcherSessions.reduce((sum, s) => sum + s.strikes, 0);
+        const strikeRate = pct(totalStrikes, totalPitches);
+
+        const item = document.createElement('div');
+        item.className = 'pitcher-item' + (pitcher.id === state.activePitcherId ? ' active' : '');
+        item.innerHTML = `
+          <div class="row-between">
+            <div>
+              <div><strong>${pitcher.name}</strong></div>
+              <div class="small">${pitcher.hand} • ${pitcherSessions.length} sessions</div>
+              <div class="small">Strike %: ${strikeRate}%</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="secondary select-btn">Use</button>
+              <button class="danger delete-btn">Delete</button>
+            </div>
+          </div>
+        `;
+        item.querySelector('.select-btn').addEventListener('click', () => {
+          state.activePitcherId = pitcher.id;
+          render();
+        });
+        item.querySelector('.delete-btn').addEventListener('click', () => {
+          deletePitcher(pitcher.id);
+        });
+        el.pitchersList.appendChild(item);
+      });
+    }
+
+    function drawTrendChart(sessions) {
+      const canvas = el.trendChart;
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width;
+      const height = canvas.height;
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = 20 + ((height - 40) / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(30, y);
+        ctx.lineTo(width - 10, y);
+        ctx.stroke();
+      }
+
+      if (sessions.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '14px sans-serif';
+        ctx.fillText('Save sessions to see progress.', 90, height / 2);
+        return;
+      }
+
+      const sorted = sessions.slice().sort((a, b) => a.date.localeCompare(b.date));
+      const points = sorted.map((session, index) => {
+        const x = sorted.length === 1 ? width / 2 : 30 + (index * (width - 50)) / (sorted.length - 1);
+        const y = height - 20 - ((session.strikeRate / 100) * (height - 40));
+        return { x, y, label: session.date.slice(5), rate: session.strikeRate };
+      });
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      points.forEach((point, index) => {
+        if (index === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      points.forEach(point => {
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '10px sans-serif';
+        ctx.fillText(point.label, point.x - 14, height - 6);
+      });
+    }
+
+    function renderSessionsList() {
+      const sessions = state.data.sessions
+        .filter(session => !state.activePitcherId || session.pitcherId === state.activePitcherId)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      if (sessions.length === 0) {
+        el.sessionsList.innerHTML = '<p class="empty">No sessions yet.</p>';
+        return;
+      }
+
+      el.sessionsList.innerHTML = '';
+      sessions.forEach(session => {
+        const pitcher = state.data.pitchers.find(p => p.id === session.pitcherId);
+        const item = document.createElement('div');
+        item.className = 'session-item';
+        item.innerHTML = `
+          <div class="row-between">
+            <div>
+              <strong>${session.date}</strong>
+              <div class="small">${pitcher ? pitcher.name : 'Pitcher'}</div>
+            </div>
+            <span class="badge dark">${session.strikeRate}% strikes</span>
+          </div>
+          <div class="small" style="margin-top:8px;">${session.strikes} strikes • ${session.balls} balls • ${session.totalPitches} pitches</div>
+          ${session.notes ? `<div class="small" style="margin-top:8px;">${session.notes}</div>` : ''}
+        `;
+        el.sessionsList.appendChild(item);
+      });
+    }
+
+    function renderProgress() {
+      const pitcher = state.data.pitchers.find(p => p.id === state.activePitcherId);
+      const sessions = state.data.sessions.filter(session => !state.activePitcherId || session.pitcherId === state.activePitcherId);
+      const totalPitches = sessions.reduce((sum, s) => sum + s.totalPitches, 0);
+      const totalStrikes = sessions.reduce((sum, s) => sum + s.strikes, 0);
+      const strikeRate = pct(totalStrikes, totalPitches);
+
+      el.progressTitle.textContent = pitcher ? pitcher.name + ' Progress' : 'Pitcher Progress';
+      el.totalPitches.textContent = String(totalPitches);
+      el.totalStrikePct.textContent = strikeRate + '%';
+      drawTrendChart(sessions);
+      renderSessionsList();
+    }
+
+    function renderSessionStats() {
+      const events = state.currentSession.events;
+      const strikes = events.filter(event => event.result === 'Strike').length;
+      const total = events.length;
+      el.pitchesCount.textContent = String(total);
+      el.strikesCount.textContent = String(strikes);
+      el.strikePct.textContent = pct(strikes, total) + '%';
+    }
+
+    function render() {
+      renderPitcherSelect();
+      el.sessionDate.value = state.currentSession.date;
+      el.pitchType.value = state.currentSession.pitchType;
+      el.notes.value = state.currentSession.notes;
+      el.intendedLabel.textContent = zoneLabels[state.currentSession.intendedLocation];
+      el.actualLabel.textContent = zoneLabels[state.currentSession.actualLocation];
+      createZoneGrid(el.intendedGrid, state.currentSession.intendedLocation, (zone) => {
+        state.currentSession.intendedLocation = zone;
+        render();
+      });
+      createZoneGrid(el.actualGrid, state.currentSession.actualLocation, (zone) => {
+        state.currentSession.actualLocation = zone;
+        render();
+      });
+      renderSessionStats();
+      renderPitchLog();
+      renderPitchersList();
+      renderProgress();
+      saveData();
+    }
+
+    function addEvent(result) {
+      state.currentSession.events.push({
+        id: uid(),
+        result,
+        pitchType: state.currentSession.pitchType,
+        intendedLocation: state.currentSession.intendedLocation,
+        actualLocation: state.currentSession.actualLocation,
+        timestamp: new Date().toISOString()
+      });
+      render();
+    }
+
+    function saveSession() {
+      if (!state.activePitcherId || state.currentSession.events.length === 0) {
+        alert('Add at least one pitch before saving.');
+        return;
+      }
+
+      const strikes = state.currentSession.events.filter(event => event.result === 'Strike').length;
+      const totalPitches = state.currentSession.events.length;
+      const balls = totalPitches - strikes;
+
+      state.data.sessions.push({
+        id: uid(),
+        pitcherId: state.activePitcherId,
+        date: state.currentSession.date,
+        notes: state.currentSession.notes,
+        events: state.currentSession.events.slice(),
+        totalPitches,
+        strikes,
+        balls,
+        strikeRate: pct(strikes, totalPitches)
+      });
+
+      state.currentSession.events = [];
+      state.currentSession.notes = '';
+      render();
+      alert('Session saved.');
+    }
+
+    function addPitcher() {
+      const name = el.newPitcherName.value.trim();
+      const hand = el.newPitcherHand.value;
+      if (!name) {
+        alert('Type the pitcher name first.');
+        return;
+      }
+
+      const pitcher = { id: uid(), name, hand };
+      state.data.pitchers.push(pitcher);
+      state.activePitcherId = pitcher.id;
+      el.newPitcherName.value = '';
+      el.newPitcherHand.value = 'RHP';
+      render();
+      alert('Pitcher added.');
+    }
+
+    function deletePitcher(pitcherId) {
+      const pitcher = state.data.pitchers.find(p => p.id === pitcherId);
+      const ok = confirm('Delete ' + (pitcher ? pitcher.name : 'this pitcher') + ' and all saved sessions?');
+      if (!ok) return;
+
+      state.data.pitchers = state.data.pitchers.filter(p => p.id !== pitcherId);
+      state.data.sessions = state.data.sessions.filter(session => session.pitcherId !== pitcherId);
+      if (state.activePitcherId === pitcherId) {
+        state.activePitcherId = state.data.pitchers[0] ? state.data.pitchers[0].id : '';
+      }
+      render();
+    }
+
+    el.tabs.forEach(tab => {
+      tab.addEventListener('click', () => setTab(tab.dataset.tab));
+    });
+
+    el.pitcherSelect.addEventListener('change', (e) => {
+      state.activePitcherId = e.target.value;
+      render();
+    });
+
+    el.sessionDate.addEventListener('change', (e) => {
+      state.currentSession.date = e.target.value;
+      saveData();
+    });
+
+    el.pitchType.addEventListener('change', (e) => {
+      state.currentSession.pitchType = e.target.value;
+      saveData();
+    });
+
+    el.notes.addEventListener('input', (e) => {
+      state.currentSession.notes = e.target.value;
+      saveData();
+    });
+
+    el.strikeBtn.addEventListener('click', () => addEvent('Strike'));
+    el.ballBtn.addEventListener('click', () => addEvent('Ball'));
+    el.undoBtn.addEventListener('click', () => {
+      state.currentSession.events.pop();
+      render();
+    });
+    el.saveSessionBtn.addEventListener('click', saveSession);
+    el.addPitcherBtn.addEventListener('click', addPitcher);
+
+    function runTests() {
+      const tests = [
+        ['pct handles zero denominator', pct(4, 0) === 0],
+        ['pct rounds 7 of 10 to 70', pct(7, 10) === 70],
+        ['zone labels contain middle', zoneLabels.middle === 'Middle'],
+        ['pitch types contain Fastball', pitchTypes.includes('Fastball')]
+      ];
+      const failed = tests.filter(test => !test[1]);
+      if (failed.length) console.error('Tests failed:', failed);
+    }
+
+    state.currentSession.date = today();
+    runTests();
+    render();
+  </script>
+</body>
+</html>
